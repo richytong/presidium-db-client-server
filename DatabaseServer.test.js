@@ -192,325 +192,336 @@ async function test1() {
   })
   await ht1.register()
 
-  const count1 = await ht1.count()
+  const ht12 = new DiskSortedHashTableClient({
+    serverUrl: "http://localhost:7359",
+    tableName: "Table2",
+  })
 
-  assert.strictEqual(count1, 0)
+  for (const ht of [ht1, ht12]) {
+    const count1 = await ht.count()
 
-  await ht1.set("a", "1", 1)
-  await ht1.set("b", "2", 2)
-  await ht1.set("c", "3", 3)
+    assert.strictEqual(count1, 0)
 
-  const count2 = await ht1.count()
+    await ht.set("a", "1", 1)
+    await ht.set("b", "2", 2)
+    await ht.set("c", "3", 3)
 
-  assert.strictEqual(count2, 3)
+    const count2 = await ht.count()
 
-  await ht1.clear()
+    assert.strictEqual(count2, 3)
 
-  const count3 = await ht1.count()
+    await ht.clear()
 
-  assert.strictEqual(count3, 0)
+    const count3 = await ht.count()
 
-  await ht1.set("a", Buffer.from("1"), 1)
-  await ht1.set("b", Buffer.from("2"), 2)
-  await ht1.set("c", Buffer.from("3"), 3)
+    assert.strictEqual(count3, 0)
 
-  const count4 = await ht1.count()
+    await ht.set("a", Buffer.from("1"), 1)
+    await ht.set("b", Buffer.from("2"), 2)
+    await ht.set("c", Buffer.from("3"), 3)
 
-  assert.strictEqual(count4, 3)
+    const count4 = await ht.count()
 
-  const valueA = await ht1.get("a")
-  const valueB = await ht1.get("b")
-  const valueC = await ht1.get("c")
+    assert.strictEqual(count4, 3)
 
-  assert.equal(valueA, "1")
-  assert.equal(valueB, "2")
-  assert.equal(valueC, "3")
+    const valueA = await ht.get("a")
+    const valueB = await ht.get("b")
+    const valueC = await ht.get("c")
 
-  const bufferA = await ht1.getBinary("a")
-  const bufferB = await ht1.getBinary("b")
-  const bufferC = await ht1.getBinary("c")
+    assert.equal(valueA, "1")
+    assert.equal(valueB, "2")
+    assert.equal(valueC, "3")
 
-  assert(bufferA.equals(Buffer.from("1")))
-  assert(bufferB.equals(Buffer.from("2")))
-  assert(bufferC.equals(Buffer.from("3")))
+    const bufferA = await ht.getBinary("a")
+    const bufferB = await ht.getBinary("b")
+    const bufferC = await ht.getBinary("c")
 
-  const array1 = []
-  for await (const value of ht1.forwardIterator()) {
-    array1.push(value)
+    assert(bufferA.equals(Buffer.from("1")))
+    assert(bufferB.equals(Buffer.from("2")))
+    assert(bufferC.equals(Buffer.from("3")))
+
+    const array1 = []
+    for await (const value of ht.forwardIterator()) {
+      array1.push(value)
+    }
+    assert.equal(array1.length, 3)
+    assert.equal(array1[0], "1")
+    assert.equal(array1[1], "2")
+    assert.equal(array1[2], "3")
+
+    const array01 = []
+    for await (const value of ht.forwardIterator({ limit: 1 })) {
+      array01.push(value)
+    }
+    assert.equal(array01.length, 1)
+    assert.equal(array01[0], "1")
+
+    const array2 = []
+    for await (const value of ht.forwardIterator({ valueType: "string" })) {
+      array2.push(value)
+    }
+    assert.equal(array2.length, 3)
+    assert.equal(array2[0], "1")
+    assert.equal(array2[1], "2")
+    assert.equal(array2[2], "3")
+
+    const array3 = []
+    for await (const value of ht.forwardIterator({ startingSortValue: 2, endingSortValue: 4 })) {
+      array3.push(value)
+    }
+    assert.equal(array3.length, 2)
+    assert.equal(array3[0], "2")
+    assert.equal(array3[1], "3")
+
+    const array4 = []
+    for await (const value of ht.forwardIterator({ valueType: "binary" })) {
+      array4.push(value)
+    }
+    assert.equal(array4.length, 3)
+    assert(array4[0].equals(Buffer.from("1")))
+    assert(array4[1].equals(Buffer.from("2")))
+    assert(array4[2].equals(Buffer.from("3")))
+
+    const array5 = []
+    for await (const value of ht.forwardIterator({ exclusiveStartKey: "a" })) {
+      array5.push(value)
+    }
+    assert.equal(array5.length, 2)
+    assert.equal(array5[0], "2")
+    assert.equal(array5[1], "3")
+
+    const array6 = []
+    for await (const value of ht.reverseIterator()) {
+      array6.push(value)
+    }
+    assert.equal(array6.length, 3)
+    assert.equal(array6[0], "3")
+    assert.equal(array6[1], "2")
+    assert.equal(array6[2], "1")
+
+    const array06 = []
+    for await (const value of ht.reverseIterator({ limit: 1 })) {
+      array06.push(value)
+    }
+    assert.equal(array06.length, 1)
+    assert.equal(array06[0], "3")
+
+    const array7 = []
+    for await (const value of ht.reverseIterator({ valueType: "string" })) {
+      array7.push(value)
+    }
+    assert.equal(array7.length, 3)
+    assert.equal(array7[0], "3")
+    assert.equal(array7[1], "2")
+    assert.equal(array7[2], "1")
+
+    const array8 = []
+    for await (const value of ht.reverseIterator({ startingSortValue: 2, endingSortValue: 0 })) {
+      array8.push(value)
+    }
+    assert.equal(array8.length, 2)
+    assert.equal(array8[0], "2")
+    assert.equal(array8[1], "1")
+
+    const array9 = []
+    for await (const value of ht.reverseIterator({ valueType: "binary" })) {
+      array9.push(value)
+    }
+    assert.equal(array9.length, 3)
+    assert(array9[0].equals(Buffer.from("3")))
+    assert(array9[1].equals(Buffer.from("2")))
+    assert(array9[2].equals(Buffer.from("1")))
+
+    const array10 = []
+    for await (const value of ht.reverseIterator({ exclusiveStartKey: "c" })) {
+      array10.push(value)
+    }
+    assert.equal(array10.length, 2)
+    assert.equal(array10[0], "2")
+    assert.equal(array10[1], "1")
+
+    const array11 = []
+    for await (const value of ht.forwardEntriesIterator()) {
+      array11.push(value)
+    }
+    assert.equal(array11.length, 3)
+    assert.equal(array11[0][0], "a")
+    assert.equal(array11[0][1], "1")
+    assert.equal(array11[0][2], 1)
+    assert.equal(array11[1][0], "b")
+    assert.equal(array11[1][1], "2")
+    assert.equal(array11[1][2], 2)
+    assert.equal(array11[2][0], "c")
+    assert.equal(array11[2][1], "3")
+    assert.equal(array11[2][2], 3)
+
+    const array011 = []
+    for await (const value of ht.forwardEntriesIterator({ limit: 1 })) {
+      array011.push(value)
+    }
+    assert.equal(array011.length, 1)
+    assert.equal(array011[0][0], "a")
+    assert.equal(array011[0][1], "1")
+    assert.equal(array011[0][2], 1)
+
+    const array12 = []
+    for await (const value of ht.forwardEntriesIterator({ valueType: "string" })) {
+      array12.push(value)
+    }
+    assert.equal(array12.length, 3)
+    assert.equal(array12[0][0], "a")
+    assert.equal(array12[0][1], "1")
+    assert.equal(array12[0][2], 1)
+    assert.equal(array12[1][0], "b")
+    assert.equal(array12[1][1], "2")
+    assert.equal(array12[1][2], 2)
+    assert.equal(array12[2][0], "c")
+    assert.equal(array12[2][1], "3")
+    assert.equal(array12[2][2], 3)
+
+    const array13 = []
+    for await (const value of ht.forwardEntriesIterator({ startingSortValue: 2, endingSortValue: 4 })) {
+      array13.push(value)
+    }
+    assert.equal(array13.length, 2)
+    assert.equal(array13[0][0], "b")
+    assert.equal(array13[0][1], "2")
+    assert.equal(array13[0][2], 2)
+    assert.equal(array13[1][0], "c")
+    assert.equal(array13[1][1], "3")
+    assert.equal(array13[1][2], 3)
+
+    const array14 = []
+    for await (const value of ht.forwardEntriesIterator({ valueType: "binary" })) {
+      array14.push(value)
+    }
+    assert.equal(array14.length, 3)
+    assert.equal(array14[0][0], "a")
+    assert(array14[0][1].equals, Buffer.from("1"))
+    assert.equal(array14[0][2], 1)
+    assert.equal(array14[1][0], "b")
+    assert(array14[1][1].equals, Buffer.from("2"))
+    assert.equal(array14[1][2], 2)
+    assert.equal(array14[2][0], "c")
+    assert(array14[2][1].equals, Buffer.from("3"))
+    assert.equal(array14[2][2], 3)
+
+    const array15 = []
+    for await (const value of ht.forwardEntriesIterator({ exclusiveStartKey: "a" })) {
+      array15.push(value)
+    }
+    assert.equal(array15.length, 2)
+    assert.equal(array15[0][0], "b")
+    assert.equal(array15[0][1], "2")
+    assert.equal(array15[0][2], 2)
+    assert.equal(array15[1][0], "c")
+    assert.equal(array15[1][1], "3")
+    assert.equal(array15[1][2], 3)
+
+    const array16 = []
+    for await (const value of ht.reverseEntriesIterator()) {
+      array16.push(value)
+    }
+    assert.equal(array16.length, 3)
+    assert.equal(array16[0][0], "c")
+    assert.equal(array16[0][1], "3")
+    assert.equal(array16[0][2], 3)
+    assert.equal(array16[1][0], "b")
+    assert.equal(array16[1][1], "2")
+    assert.equal(array16[1][2], 2)
+    assert.equal(array16[2][0], "a")
+    assert.equal(array16[2][1], "1")
+    assert.equal(array16[2][2], 1)
+
+    const array016 = []
+    for await (const value of ht.reverseEntriesIterator({ limit: 1 })) {
+      array016.push(value)
+    }
+    assert.equal(array016.length, 1)
+    assert.equal(array016[0][0], "c")
+    assert.equal(array016[0][1], "3")
+    assert.equal(array016[0][2], 3)
+
+    const array17 = []
+    for await (const value of ht.reverseEntriesIterator({ valueType: "string" })) {
+      array17.push(value)
+    }
+    assert.equal(array17.length, 3)
+    assert.equal(array17[0][0], "c")
+    assert.equal(array17[0][1], "3")
+    assert.equal(array17[0][2], 3)
+    assert.equal(array17[1][0], "b")
+    assert.equal(array17[1][1], "2")
+    assert.equal(array17[1][2], 2)
+    assert.equal(array17[2][0], "a")
+    assert.equal(array17[2][1], "1")
+    assert.equal(array17[2][2], 1)
+
+    const array18 = []
+    for await (const value of ht.reverseEntriesIterator({ startingSortValue: 2, endingSortValue: 0 })) {
+      array18.push(value)
+    }
+    assert.equal(array18.length, 2)
+    assert.equal(array18[0][0], "b")
+    assert.equal(array18[0][1], "2")
+    assert.equal(array18[0][2], 2)
+    assert.equal(array18[1][0], "a")
+    assert.equal(array18[1][1], "1")
+    assert.equal(array18[1][2], 1)
+
+    const array19 = []
+    for await (const value of ht.reverseEntriesIterator({ valueType: "binary" })) {
+      array19.push(value)
+    }
+    assert.equal(array19.length, 3)
+    assert.equal(array19[0][0], "c")
+    assert(array19[0][1].equals, Buffer.from("3"))
+    assert.equal(array19[0][2], 3)
+    assert.equal(array19[1][0], "b")
+    assert(array19[1][1].equals, Buffer.from("2"))
+    assert.equal(array19[1][2], 2)
+    assert.equal(array19[2][0], "a")
+    assert(array19[2][1].equals, Buffer.from("1"))
+    assert.equal(array19[2][2], 1)
+
+    const array20 = []
+    for await (const value of ht.reverseEntriesIterator({ exclusiveStartKey: "c" })) {
+      array20.push(value)
+    }
+    assert.equal(array20.length, 2)
+    assert.equal(array20[0][0], "b")
+    assert.equal(array20[0][1], "2")
+    assert.equal(array20[0][2], 2)
+    assert.equal(array20[1][0], "a")
+    assert.equal(array20[1][1], "1")
+    assert.equal(array20[1][2], 1)
+
+    const didDeleteA1 = await ht.delete("a")
+    const didDeleteB1 = await ht.delete("b")
+    const didDeleteC1 = await ht.delete("c")
+
+    assert.strictEqual(didDeleteA1, true)
+    assert.strictEqual(didDeleteB1, true)
+    assert.strictEqual(didDeleteC1, true)
+
+    const didDeleteA2 = await ht.delete("a")
+    const didDeleteB2 = await ht.delete("b")
+    const didDeleteC2 = await ht.delete("c")
+
+    assert.strictEqual(didDeleteA1, true)
+    assert.strictEqual(didDeleteB1, true)
+    assert.strictEqual(didDeleteC1, true)
+
+    assert.strictEqual(await ht.get("a"), undefined)
+    assert.strictEqual(await ht.get("b"), undefined)
+    assert.strictEqual(await ht.get("c"), undefined)
+
+    await ht.set("d", "4", 4)
+
+    if (ht == ht1) {
+      await ht.clear()
+    }
   }
-  assert.equal(array1.length, 3)
-  assert.equal(array1[0], "1")
-  assert.equal(array1[1], "2")
-  assert.equal(array1[2], "3")
-
-  const array01 = []
-  for await (const value of ht1.forwardIterator({ limit: 1 })) {
-    array01.push(value)
-  }
-  assert.equal(array01.length, 1)
-  assert.equal(array01[0], "1")
-
-  const array2 = []
-  for await (const value of ht1.forwardIterator({ valueType: "string" })) {
-    array2.push(value)
-  }
-  assert.equal(array2.length, 3)
-  assert.equal(array2[0], "1")
-  assert.equal(array2[1], "2")
-  assert.equal(array2[2], "3")
-
-  const array3 = []
-  for await (const value of ht1.forwardIterator({ startingSortValue: 2, endingSortValue: 4 })) {
-    array3.push(value)
-  }
-  assert.equal(array3.length, 2)
-  assert.equal(array3[0], "2")
-  assert.equal(array3[1], "3")
-
-  const array4 = []
-  for await (const value of ht1.forwardIterator({ valueType: "binary" })) {
-    array4.push(value)
-  }
-  assert.equal(array4.length, 3)
-  assert(array4[0].equals(Buffer.from("1")))
-  assert(array4[1].equals(Buffer.from("2")))
-  assert(array4[2].equals(Buffer.from("3")))
-
-  const array5 = []
-  for await (const value of ht1.forwardIterator({ exclusiveStartKey: "a" })) {
-    array5.push(value)
-  }
-  assert.equal(array5.length, 2)
-  assert.equal(array5[0], "2")
-  assert.equal(array5[1], "3")
-
-  const array6 = []
-  for await (const value of ht1.reverseIterator()) {
-    array6.push(value)
-  }
-  assert.equal(array6.length, 3)
-  assert.equal(array6[0], "3")
-  assert.equal(array6[1], "2")
-  assert.equal(array6[2], "1")
-
-  const array06 = []
-  for await (const value of ht1.reverseIterator({ limit: 1 })) {
-    array06.push(value)
-  }
-  assert.equal(array06.length, 1)
-  assert.equal(array06[0], "3")
-
-  const array7 = []
-  for await (const value of ht1.reverseIterator({ valueType: "string" })) {
-    array7.push(value)
-  }
-  assert.equal(array7.length, 3)
-  assert.equal(array7[0], "3")
-  assert.equal(array7[1], "2")
-  assert.equal(array7[2], "1")
-
-  const array8 = []
-  for await (const value of ht1.reverseIterator({ startingSortValue: 2, endingSortValue: 0 })) {
-    array8.push(value)
-  }
-  assert.equal(array8.length, 2)
-  assert.equal(array8[0], "2")
-  assert.equal(array8[1], "1")
-
-  const array9 = []
-  for await (const value of ht1.reverseIterator({ valueType: "binary" })) {
-    array9.push(value)
-  }
-  assert.equal(array9.length, 3)
-  assert(array9[0].equals(Buffer.from("3")))
-  assert(array9[1].equals(Buffer.from("2")))
-  assert(array9[2].equals(Buffer.from("1")))
-
-  const array10 = []
-  for await (const value of ht1.reverseIterator({ exclusiveStartKey: "c" })) {
-    array10.push(value)
-  }
-  assert.equal(array10.length, 2)
-  assert.equal(array10[0], "2")
-  assert.equal(array10[1], "1")
-
-  const array11 = []
-  for await (const value of ht1.forwardEntriesIterator()) {
-    array11.push(value)
-  }
-  assert.equal(array11.length, 3)
-  assert.equal(array11[0][0], "a")
-  assert.equal(array11[0][1], "1")
-  assert.equal(array11[0][2], 1)
-  assert.equal(array11[1][0], "b")
-  assert.equal(array11[1][1], "2")
-  assert.equal(array11[1][2], 2)
-  assert.equal(array11[2][0], "c")
-  assert.equal(array11[2][1], "3")
-  assert.equal(array11[2][2], 3)
-
-  const array011 = []
-  for await (const value of ht1.forwardEntriesIterator({ limit: 1 })) {
-    array011.push(value)
-  }
-  assert.equal(array011.length, 1)
-  assert.equal(array011[0][0], "a")
-  assert.equal(array011[0][1], "1")
-  assert.equal(array011[0][2], 1)
-
-  const array12 = []
-  for await (const value of ht1.forwardEntriesIterator({ valueType: "string" })) {
-    array12.push(value)
-  }
-  assert.equal(array12.length, 3)
-  assert.equal(array12[0][0], "a")
-  assert.equal(array12[0][1], "1")
-  assert.equal(array12[0][2], 1)
-  assert.equal(array12[1][0], "b")
-  assert.equal(array12[1][1], "2")
-  assert.equal(array12[1][2], 2)
-  assert.equal(array12[2][0], "c")
-  assert.equal(array12[2][1], "3")
-  assert.equal(array12[2][2], 3)
-
-  const array13 = []
-  for await (const value of ht1.forwardEntriesIterator({ startingSortValue: 2, endingSortValue: 4 })) {
-    array13.push(value)
-  }
-  assert.equal(array13.length, 2)
-  assert.equal(array13[0][0], "b")
-  assert.equal(array13[0][1], "2")
-  assert.equal(array13[0][2], 2)
-  assert.equal(array13[1][0], "c")
-  assert.equal(array13[1][1], "3")
-  assert.equal(array13[1][2], 3)
-
-  const array14 = []
-  for await (const value of ht1.forwardEntriesIterator({ valueType: "binary" })) {
-    array14.push(value)
-  }
-  assert.equal(array14.length, 3)
-  assert.equal(array14[0][0], "a")
-  assert(array14[0][1].equals, Buffer.from("1"))
-  assert.equal(array14[0][2], 1)
-  assert.equal(array14[1][0], "b")
-  assert(array14[1][1].equals, Buffer.from("2"))
-  assert.equal(array14[1][2], 2)
-  assert.equal(array14[2][0], "c")
-  assert(array14[2][1].equals, Buffer.from("3"))
-  assert.equal(array14[2][2], 3)
-
-  const array15 = []
-  for await (const value of ht1.forwardEntriesIterator({ exclusiveStartKey: "a" })) {
-    array15.push(value)
-  }
-  assert.equal(array15.length, 2)
-  assert.equal(array15[0][0], "b")
-  assert.equal(array15[0][1], "2")
-  assert.equal(array15[0][2], 2)
-  assert.equal(array15[1][0], "c")
-  assert.equal(array15[1][1], "3")
-  assert.equal(array15[1][2], 3)
-
-  const array16 = []
-  for await (const value of ht1.reverseEntriesIterator()) {
-    array16.push(value)
-  }
-  assert.equal(array16.length, 3)
-  assert.equal(array16[0][0], "c")
-  assert.equal(array16[0][1], "3")
-  assert.equal(array16[0][2], 3)
-  assert.equal(array16[1][0], "b")
-  assert.equal(array16[1][1], "2")
-  assert.equal(array16[1][2], 2)
-  assert.equal(array16[2][0], "a")
-  assert.equal(array16[2][1], "1")
-  assert.equal(array16[2][2], 1)
-
-  const array016 = []
-  for await (const value of ht1.reverseEntriesIterator({ limit: 1 })) {
-    array016.push(value)
-  }
-  assert.equal(array016.length, 1)
-  assert.equal(array016[0][0], "c")
-  assert.equal(array016[0][1], "3")
-  assert.equal(array016[0][2], 3)
-
-  const array17 = []
-  for await (const value of ht1.reverseEntriesIterator({ valueType: "string" })) {
-    array17.push(value)
-  }
-  assert.equal(array17.length, 3)
-  assert.equal(array17[0][0], "c")
-  assert.equal(array17[0][1], "3")
-  assert.equal(array17[0][2], 3)
-  assert.equal(array17[1][0], "b")
-  assert.equal(array17[1][1], "2")
-  assert.equal(array17[1][2], 2)
-  assert.equal(array17[2][0], "a")
-  assert.equal(array17[2][1], "1")
-  assert.equal(array17[2][2], 1)
-
-  const array18 = []
-  for await (const value of ht1.reverseEntriesIterator({ startingSortValue: 2, endingSortValue: 0 })) {
-    array18.push(value)
-  }
-  assert.equal(array18.length, 2)
-  assert.equal(array18[0][0], "b")
-  assert.equal(array18[0][1], "2")
-  assert.equal(array18[0][2], 2)
-  assert.equal(array18[1][0], "a")
-  assert.equal(array18[1][1], "1")
-  assert.equal(array18[1][2], 1)
-
-  const array19 = []
-  for await (const value of ht1.reverseEntriesIterator({ valueType: "binary" })) {
-    array19.push(value)
-  }
-  assert.equal(array19.length, 3)
-  assert.equal(array19[0][0], "c")
-  assert(array19[0][1].equals, Buffer.from("3"))
-  assert.equal(array19[0][2], 3)
-  assert.equal(array19[1][0], "b")
-  assert(array19[1][1].equals, Buffer.from("2"))
-  assert.equal(array19[1][2], 2)
-  assert.equal(array19[2][0], "a")
-  assert(array19[2][1].equals, Buffer.from("1"))
-  assert.equal(array19[2][2], 1)
-
-  const array20 = []
-  for await (const value of ht1.reverseEntriesIterator({ exclusiveStartKey: "c" })) {
-    array20.push(value)
-  }
-  assert.equal(array20.length, 2)
-  assert.equal(array20[0][0], "b")
-  assert.equal(array20[0][1], "2")
-  assert.equal(array20[0][2], 2)
-  assert.equal(array20[1][0], "a")
-  assert.equal(array20[1][1], "1")
-  assert.equal(array20[1][2], 1)
-
-  const didDeleteA1 = await ht1.delete("a")
-  const didDeleteB1 = await ht1.delete("b")
-  const didDeleteC1 = await ht1.delete("c")
-
-  assert.strictEqual(didDeleteA1, true)
-  assert.strictEqual(didDeleteB1, true)
-  assert.strictEqual(didDeleteC1, true)
-
-  const didDeleteA2 = await ht1.delete("a")
-  const didDeleteB2 = await ht1.delete("b")
-  const didDeleteC2 = await ht1.delete("c")
-  
-  assert.strictEqual(didDeleteA1, true)
-  assert.strictEqual(didDeleteB1, true)
-  assert.strictEqual(didDeleteC1, true)
-
-  assert.strictEqual(await ht1.get("a"), undefined)
-  assert.strictEqual(await ht1.get("b"), undefined)
-  assert.strictEqual(await ht1.get("c"), undefined)
-
-  await ht1.set("d", "4", 4)
 
   server1.close()
 

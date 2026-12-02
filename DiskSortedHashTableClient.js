@@ -598,9 +598,7 @@ class DiskSortedHashTableClient {
       unescape(response.headers["sort-value-type"]).split(",")
 
     const entryLength =
-      Array.isArray(this.sortValueType)
-      ? 2 + this.sortValueType.length
-      : 3
+      Array.isArray(sortValueType) ? 2 + sortValueType.length : 3
 
     if (valueType == "binary") {
       const iter = await handleServerResponse(response, {
@@ -736,13 +734,10 @@ class DiskSortedHashTableClient {
       },
     })
 
-    const entryLength =
-      Array.isArray(this.sortValueType)
-      ? 2 + this.sortValueType.length
-      : 3
-
     const sortValueType =
       unescape(response.headers["sort-value-type"]).split(",")
+
+    const entryLength = Array.isArray(sortValueType) ? 2 + sortValueType.length : 3
 
     if (valueType == "binary") {
       const iter = await handleServerResponse(response, {
