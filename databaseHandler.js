@@ -7,6 +7,7 @@ const DiskHashTable = require("presidium-db/DiskHashTable")
 const DiskSortedHashTable = require("presidium-db/DiskSortedHashTable")
 const Readable = require("presidium/Readable")
 const parseString = require("./parseString")
+const toString = require("./toString")
 
 /**
  * @name databaseHandler
@@ -176,6 +177,7 @@ async function databaseHandler(request, response) {
       }, filter(__), map(unescape), map.call(parseString, this))
 
       response.writeHead(200, {
+        "Sort-Value-Type": pipe(ht.sortValueType, toString, escape),
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "utf8",
       })
@@ -202,6 +204,7 @@ async function databaseHandler(request, response) {
       }, filter(__), map(unescape), map.call(parseString, this))
 
       response.writeHead(200, {
+        "Sort-Value-Type": pipe(ht.sortValueType, toString, escape),
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "utf8",
       })
@@ -228,6 +231,7 @@ async function databaseHandler(request, response) {
       }, filter(__), map(unescape), map.call(parseString, this))
 
       response.writeHead(200, {
+        "Sort-Value-Type": pipe(ht.sortValueType, toString, escape),
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "utf8",
       })
@@ -260,6 +264,7 @@ async function databaseHandler(request, response) {
       }, filter(__), map(unescape), map.call(parseString, this))
 
       response.writeHead(200, {
+        "Sort-Value-Type": pipe(ht.sortValueType, toString, escape),
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "utf8",
       })

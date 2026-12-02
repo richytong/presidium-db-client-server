@@ -150,12 +150,6 @@ class DiskSortedHashTableClient {
       headers: {
         "Content-Type": "text/plain",
         "Client-Name": "DiskSortedHashTableClient",
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     return handleServerResponse(response)
@@ -202,12 +196,6 @@ class DiskSortedHashTableClient {
         "Client-Name": "DiskSortedHashTableClient",
         "Key": key,
         "Sort-Value": escape(toString.call(this, sortValue)),
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
       body: value,
     })
@@ -240,12 +228,6 @@ class DiskSortedHashTableClient {
         "Content-Type": "text/plain",
         "Client-Name": "DiskSortedHashTableClient",
         "Key": key,
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     if (response.status == 499) {
@@ -280,12 +262,6 @@ class DiskSortedHashTableClient {
         "Content-Type": "text/plain",
         "Client-Name": "DiskSortedHashTableClient",
         "Key": key,
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     return handleServerResponse(response)
@@ -381,12 +357,6 @@ class DiskSortedHashTableClient {
           "Value-Type": get("valueType"),
           "Limit": get("limit"),
         }), filter(__), map.call(toString, this), map(escape)),
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     if (valueType == "binary") {
@@ -492,12 +462,6 @@ class DiskSortedHashTableClient {
           "Value-Type": get("valueType"),
           "Limit": get("limit"),
         }), filter(__), map.call(toString, this), map(escape)),
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     if (valueType == "binary") {
@@ -627,14 +591,11 @@ class DiskSortedHashTableClient {
           "Value-Type": get("valueType"),
           "Limit": get("limit"),
         }), filter(__), map.call(toString, this), map(escape)),
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
+
+    const sortValueType =
+      unescape(response.headers["sort-value-type"]).split(",")
 
     const entryLength =
       Array.isArray(this.sortValueType)
@@ -647,14 +608,14 @@ class DiskSortedHashTableClient {
         delimiter: this.delimiter,
         entryLength,
       })
-      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, this.sortValueType))
+      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, sortValueType))
     } else {
       const iter = await handleServerResponse(response, {
         textEntriesStream: true,
         delimiter: this.delimiter,
         entryLength,
       })
-      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, this.sortValueType))
+      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, sortValueType))
     }
   }
 
@@ -772,12 +733,6 @@ class DiskSortedHashTableClient {
           "Value-Type": get("valueType"),
           "Limit": get("limit"),
         }), filter(__), map.call(toString, this), map(escape)),
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
 
@@ -786,20 +741,23 @@ class DiskSortedHashTableClient {
       ? 2 + this.sortValueType.length
       : 3
 
+    const sortValueType =
+      unescape(response.headers["sort-value-type"]).split(",")
+
     if (valueType == "binary") {
       const iter = await handleServerResponse(response, {
         binaryEntriesStream: true,
         delimiter: this.delimiter,
         entryLength,
       })
-      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, this.sortValueType))
+      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, sortValueType))
     } else {
       const iter = await handleServerResponse(response, {
         textEntriesStream: true,
         delimiter: this.delimiter,
         entryLength,
       })
-      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, this.sortValueType))
+      yield* map(iter, curry(buffersToEntry, __, entryLength, "utf8", valueType, sortValueType))
     }
   }
 
@@ -829,12 +787,6 @@ class DiskSortedHashTableClient {
         "Content-Type": "text/plain",
         "Client-Name": "DiskSortedHashTableClient",
         "Key": key,
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     const didDeleteText = await handleServerResponse(response)
@@ -866,12 +818,6 @@ class DiskSortedHashTableClient {
       headers: {
         "Content-Type": "text/plain",
         "Client-Name": "DiskSortedHashTableClient",
-
-        ...pipe({
-          "Sort-Value-Type": this.sortValueType,
-          "Degree": this.degree,
-        }, filter(__), map.call(toString, this), map(escape))
-
       },
     })
     return Number(await handleServerResponse(response))
