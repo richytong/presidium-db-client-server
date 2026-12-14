@@ -102,6 +102,22 @@ async function databaseHandler(request, response) {
       }
     },
 
+    eq("getEntry"), async () => {
+      const key = request.headers["key"]
+      const entry = await ht.getEntry(key)
+      if (entry === undefined) {
+        response.writeHead(499, {
+          "Content-Type": "text/plain",
+        })
+        response.end("Resource Not Found")
+      } else {
+        response.writeHead(200, {
+          "Content-Type": "application/json",
+        })
+        response.end(JSON.stringify(entry))
+      }
+    },
+
     eq("getBinary"), async () => {
       const key = request.headers["key"]
       const value = await ht.getBinary(key)

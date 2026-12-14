@@ -237,6 +237,44 @@ class DiskSortedHashTableClient {
   }
 
   /**
+   * @name getEntry
+   *
+   * @docs
+   * ```coffeescript [specscript]
+   * getEntry(key string) -> entry Promise<[key string, value string, sortValue string|number]>
+   *
+   * getEntry(key string) -> entry Promise<[key string, value string, ...sortValue Array<string|number>]>
+   * ```
+   *
+   * Gets an entry by key from the disk sorted hash table on the database server.
+   *
+   * Arguments:
+   *   * `key` - `string` - the key corresponding to the entry.
+   *
+   * Return:
+   *   * `entry` - `Promise<[key string, value string, sortValue string|number]>|Promise<[key string, value string, ...sortValue Array<string|number>]>` - a promise of the entry corresponding to the key. If the key is not found, the promise resolves with `undefined`.
+   *
+   * ```javascript
+   * const entry = await ht.getEntry("my-key")
+   *
+   * const [key, value, sortValue] = entry
+   * ```
+   */
+  async getEntry(key) {
+    const response = await this.http.POST(`/${this.tableName}/getEntry`, {
+      headers: {
+        "Content-Type": "text/plain",
+        "Client-Name": "DiskSortedHashTableClient",
+        "Key": key,
+      },
+    })
+    if (response.status == 499) {
+      return undefined
+    }
+    return handleServerResponse(response)
+  }
+
+  /**
    * @name getBinary
    *
    * @docs

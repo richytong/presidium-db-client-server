@@ -232,6 +232,14 @@ async function test1() {
     assert.equal(valueB, "2")
     assert.equal(valueC, "3")
 
+    const entryA = await ht.getEntry("a")
+    const entryB = await ht.getEntry("b")
+    const entryC = await ht.getEntry("c")
+
+    assert.deepEqual(entryA, ["a", "1", 1])
+    assert.deepEqual(entryB, ["b", "2", 2])
+    assert.deepEqual(entryC, ["c", "3", 3])
+
     const bufferA = await ht.getBinary("a")
     const bufferB = await ht.getBinary("b")
     const bufferC = await ht.getBinary("c")
