@@ -126,6 +126,11 @@ with [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):
 npm i presidium-db-client-server
 ```
 
+with [bun](https://bun.com/):
+```bash
+bun i presidium-db-client-server
+```
+
 ## License
 Presidium DB Client and Server is distributed under the [CFOSS License](https://cloutsworld.com/en-us/legal/license/cfoss).
 
